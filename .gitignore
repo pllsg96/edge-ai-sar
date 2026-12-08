@@ -1,0 +1,30 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+
+# Dados (grandes; reproduzíveis pelos scripts — ver README)
+data/*
+# listas do split anti-vazamento: ESSENCIAIS para reprodutibilidade
+!data/splits/
+
+# Pesos e modelos (grandes; regeneráveis por train.py / make_variants.py / prune.py)
+weights/
+runs/
+models/
+*.pt
+*.onnx
+*_ncnn_model/
+
+# API: modelo e cópia do bench.py são gerados por api/preparar.sh
+api/model.onnx
+api/bench_core.py
+
+# Logs de treino (barras de progresso, MB); o monitor de temperatura fica
+logs/*.log
+!logs/gpu_monitor.csv
+projeto.zip
+*.engine
+edge_pacote/
+edge_pacote.tar.gz
+tools/

@@ -1,0 +1,10 @@
+seed=0 bloco=50 frames  -> 40 blocos; guarda=5 frames -> 110 descartados
+Tamanhos: train=1381 (69.7%, 4412 pessoas), val=330 (16.7%, 1213 pessoas), test=160 (8.1%, 526 pessoas)
+
+ANTES (split aleatório Roboflow):
+val   n= 396  dist. mín. ao treino: mediana= 59.5  ≤10 bits= 11.6%  ≤20 bits= 17.9%
+test  n= 198  dist. mín. ao treino: mediana= 59.0  ≤10 bits= 11.1%  ≤20 bits= 17.7%
+
+DEPOIS (split por blocos):
+val   n= 330  dist. mín. ao treino: mediana= 91.0  ≤10 bits=  0.0%  ≤20 bits=  3.0%
+test  n= 160  dist. mín. ao treino: mediana= 89.5  ≤10 bits=  0.0%  ≤20 bits=  0.0%

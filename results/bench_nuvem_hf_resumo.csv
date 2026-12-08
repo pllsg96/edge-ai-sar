@@ -1,0 +1,5 @@
+cliente,rede,modelo,device,reps,n_por_rep,backend,erros,e2e_ms,e2e_p95_ms,servidor_ms,infer_ms,rede_fila_ms,fps_e2e,primeira_chamada_ms,e2e_desvio
+orangepizero3,cabo,m1024,gpu,3,30,ultralytics/torch 2.13.0+cu130 NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb,0,1494.9,2162.6,215.5,41.8,1279.4,0.7,2034.2,80.7
+orangepizero3,cabo,m640,cpu,3,100,onnxruntime 1.23.2 CPUExecutionProvider,0,2053.5,3122.8,612.7,537.1,1440.8,0.5,3032.9,37.9
+orangepizero3,cabo,m640,gpu,3,30,ultralytics/torch 2.13.0+cu130 NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb,0,1618.6,3731.6,391.7,36.6,1226.9,0.6,2343.0,144.0
+orangepizero3,cabo,n640,cpu,3,100,onnxruntime 1.23.2 CPUExecutionProvider,0,1746.9,2838.9,297.9,217.8,1448.9,0.6,1722.2,29.6
