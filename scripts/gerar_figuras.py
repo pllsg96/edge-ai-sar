@@ -82,20 +82,42 @@ borda = [  # rótulo, recall médio, FPS ponta a ponta na Orange Pi
     ("n 320 nativo NCNN", 0.495, 5.57),
     ("n 1024 INT8 ONNX", 0.706, 1.00),
     ("m 640 INT8 ONNX", 0.674, 0.38),
+    ("n 640 INT8 NCNN", 0.649, 1.93),
+    ("n 1024 FP32 NCNN", 0.717, 0.72),
+    ("m 640 FP32 ONNX", 0.730, 0.19),
 ]
+
+
+def pareto(pontos):
+    """Pontos não dominados (maior recall e maior FPS), do mais rápido ao mais lento."""
+    fr, melhor = [], -1
+    for rot, rc, fps in sorted(pontos, key=lambda p: -p[2]):
+        if rc > melhor:
+            fr.append((rot, rc, fps))
+            melhor = rc
+    return fr
+
+
+fronteira = pareto(borda)
+
 nuv = pd.read_csv(R / "bench_nuvem_hf_resumo.csv")
 rec_nuvem = {"m640": media_dp(seeds.set_index("config").loc["m640 fp32", "R_conf"])[0],
              "n640": media_dp(seeds.set_index("config").loc["n640 fp32", "R_conf"])[0],
              "m1024": 0.757}
 # deslocamento dos rótulos que se sobreporiam
-DESLOC = {"n 640 FP32 ONNX": ((-4, 6), "right"), "n 640 FP32 NCNN": ((4, 6), "left"),
-          "n 320 nativo NCNN": ((-6, -3), "right"), "nuvem: m 640 CPU": ((-6, 6), "right"),
+DESLOC = {"n 640 FP32 ONNX": ((0, -13), "center"), "n 640 FP32 NCNN": ((4, 6), "left"),
+          "n 320 nativo NCNN": ((-6, -3), "right"), "nuvem: m 640 CPU": ((0, 8), "center"),
           "nuvem: m 640 GPU": ((6, -3), "left")}
-fig, ax = plt.subplots(figsize=(7.5, 4.6))
+DESLOC.update({"n 640 INT8 NCNN": ((-6, -10), "right"), "n 1024 FP32 NCNN": ((-6, -12), "right"),
+               "m 640 FP32 ONNX": ((4, -13), "left"), "n 640 INT8 ONNX MinMax": ((6, -8), "left")})
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.plot([f[2] for f in fronteira], [f[1] for f in fronteira], color=LARANJA, linewidth=2,
+        linestyle="--", zorder=2, label="Fronteira de Pareto da borda")
 for rot, rc, fps in borda:
     dest = "recomendado" in rot
-    ax.scatter(fps, rc, s=70 if dest else 40, color=LARANJA if dest else AZUL,
-               edgecolor="white", linewidth=1.5, zorder=3)
+    na_fronteira = any(rot == f[0] for f in fronteira)
+    ax.scatter(fps, rc, s=90 if dest else 40, color=LARANJA if dest else AZUL,
+               alpha=1 if na_fronteira else 0.45, edgecolor="white", linewidth=1.5, zorder=3)
     off, ha = DESLOC.get(rot, ((6, -3), "left"))
     ax.annotate(rot, (fps, rc), xytext=off, textcoords="offset points", fontsize=7.5, color=TINTA, ha=ha)
 for _, row in nuv.iterrows():
@@ -109,15 +131,16 @@ for _, row in nuv.iterrows():
 ax.scatter([], [], color=AZUL, label="Borda (Orange Pi Zero 3)")
 ax.scatter([], [], color=AQUA, marker="s", label="Nuvem (HF ZeroGPU, chamada da placa)")
 ax.set_xscale("log")
-ax.set_xticks([0.3, 0.5, 1, 2, 3, 5])
-ax.set_xticklabels(["0,3", "0,5", "1", "2", "3", "5"])
+ax.set_xticks([0.2, 0.3, 0.5, 1, 2, 3, 5])
+ax.set_xticklabels(["0,2", "0,3", "0,5", "1", "2", "3", "5"])
 ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-ax.set_xlim(0.3, 9)
+ax.set_xlim(0.15, 9)
 ax.set_xlabel("FPS de ponta a ponta (escala log)")
 ax.set_ylabel("Recall médio no SARD")
 ax.legend(loc="upper right", fontsize=8)
-ax.set_title("Qualidade × velocidade: borda e nuvem", loc="left", fontsize=10)
-salvar(fig, "recall_x_fps.png")
+ax.set_title("Fronteira de Pareto: recall × FPS de ponta a ponta (pontos claros são dominados)", loc="left", fontsize=10)
+ax.set_ylim(0.47, 0.78)
+salvar(fig, "pareto_recall_fps.png")
 
 # 3. Nuvem: onde vai o tempo (servidor × rede + fila), com a borda para comparar
 nuv = nuv.sort_values("e2e_ms")

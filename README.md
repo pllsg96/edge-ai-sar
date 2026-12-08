@@ -7,7 +7,7 @@ Detector de pessoas YOLO26 treinado no conjunto SARD, otimizado (quantização I
 📄 **Relatório final completo:** [`docs/Relatorio_final_EdgeAI_SAR.pdf`](docs/Relatorio_final_EdgeAI_SAR.pdf)
 📝 **Registro das decisões metodológicas:** [`docs/decisoes.md`](docs/decisoes.md)
 
-**Resultado principal.** Na Orange Pi Zero 3 (4× Cortex-A53, 1 GB de RAM), o **YOLO26n 640 em INT8 no ONNX Runtime**, com calibração por percentil e a primeira convolução em FP32, atinge **recall médio de 0,673** no teste do SARD (só 1,4 ponto abaixo do FP32), ocupa **3,0 MiB**, usa **135 MB de RAM** e roda a **2,26 FPS de ponta a ponta**, sem rede. É 1,5× mais rápido que o mesmo modelo em FP32 e 3,4 a 3,7× mais rápido que a nuvem no ponta a ponta.
+**Resultado principal.** Na Orange Pi Zero 3 (4× Cortex-A53, 1 GB de RAM), o **YOLO26n 640 em INT8 no ONNX Runtime**, com calibração por percentil e a primeira convolução em FP32, atinge **recall médio de 0,673** no teste do SARD (só 1,4 ponto abaixo do FP32), ocupa **3,0 MiB**, usa **135 MB de RAM** e roda a **2,26 FPS de ponta a ponta**, sem rede. É 1,5× mais rápido que o mesmo modelo em FP32 e 3,4 a 3,7× mais rápido que a nuvem no ponta a ponta, e fica no joelho da [fronteira de Pareto](#42-fronteira-de-pareto-qualidade--velocidade-na-borda) entre recall e FPS.
 
 ---
 
@@ -194,13 +194,17 @@ Todos os números de qualidade são do **teste do SARD (160 imagens, 526 pessoas
 
 Inferência: mediana por imagem (na nuvem, média no servidor). Ponta a ponta na borda: leitura e pré-processamento + inferência + NMS, em série; na nuvem: do envio da imagem pela placa até a resposta. * Só a inferência, sem leitura da imagem. † Uma semente. Energia: incremental por inferência na GPU (NVML). Fontes: `results/resumo_seeds.csv`, `results/bench_orangepi_faixa.csv`, `results/orangepi_tempos_calib.csv`, `results/bench_gpu_faixa.csv`, `results/bench_nuvem_hf_resumo.csv`.
 
-### 4.2 Qualidade × velocidade
+### 4.2 Fronteira de Pareto: qualidade × velocidade na borda
+
+![Fronteira de Pareto da borda: recall médio × FPS de ponta a ponta na Orange Pi, com a nuvem para comparar](results/figuras/pareto_recall_fps.png)
+
+Cada ponto azul é uma variante medida na Orange Pi Zero 3 (recall médio entre sementes × FPS de ponta a ponta). A linha tracejada é a **fronteira de Pareto**: as variantes para as quais não existe outra que seja, ao mesmo tempo, mais rápida e com mais recall. Os pontos claros são dominados. O n 640 em FP32 no ONNX Runtime, por exemplo, perde para o mesmo modelo no NCNN, e o m 640 INT8 perde para o n 1024 INT8.
+
+O modelo recomendado (laranja) fica no **joelho** da fronteira. À esquerda dele, cada ponto de recall custa muito FPS: o n 1024 ganha 3 pontos e cai para 1 FPS, e o m 640 ganha 6 pontos e cai para 0,2 FPS. À direita, cada FPS a mais custa muito recall: o n 416 perde 9 pontos e o n 320 perde 18. A nuvem (quadrados verdes) tem mais recall, mas fica abaixo de 0,7 FPS porque a rede domina o tempo.
+
+Os pontos e a fronteira são gerados por `scripts/gerar_figuras.py`, a partir dos valores da Tabela 4.1.
 
 ![Exemplo de detecção no teste do SARD: acertos em verde, erros em vermelho/laranja](results/figuras/exemplo_acertos_erros.jpg)
-
-![Recall médio × FPS de ponta a ponta, borda e nuvem](results/figuras/recall_x_fps.png)
-
-O modelo recomendado (laranja) fica no "joelho" da curva: as variantes com mais recall (n 1024, m 640, nuvem) rodam a 1 FPS ou menos, e as mais rápidas (416, 320) perdem de 9 a 19 pontos de recall.
 
 ![Recall das variantes](results/figuras/recall_variantes.png)
 
