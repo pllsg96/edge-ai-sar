@@ -101,44 +101,106 @@ def pareto(pontos):
 fronteira = pareto(borda)
 
 nuv = pd.read_csv(R / "bench_nuvem_hf_resumo.csv")
-rec_nuvem = {"m640": media_dp(seeds.set_index("config").loc["m640 fp32", "R_conf"])[0],
-             "n640": media_dp(seeds.set_index("config").loc["n640 fp32", "R_conf"])[0],
-             "m1024": 0.757}
+sd = seeds.set_index("config")
+rec = lambda cfg: media_dp(sd.loc[cfg, "R_conf"])[0]
+rec_nuvem = {"m640": rec("m640 fp32"), "n640": rec("n640 fp32"), "m1024": 0.757}
+
+# Estação, CPU (Ryzen 5 3400G, ONNX Runtime, 4 threads): FPS de ponta a ponta medido.
+# Usa a rodada refeita com o PC ocioso (obs contém "refeito") quando existe; senão, todas as repetições.
+cpu = pd.read_csv(R / "bench_desktop_cpu_faixa.csv")
+cpu["arq"] = cpu.modelo.str.replace("models/", "", regex=False)
+cpu_modelos = {  # arquivo -> (rótulo, configuração em resumo_seeds.csv)
+    "yolo26m_640_fp32.onnx": ("m 640 FP32", "m640 fp32"),
+    "yolo26m_640_int8.onnx": ("m 640 INT8", "m640 int8 onnx"),
+    "yolo26n1024_1024_fp32.onnx": ("n 1024 FP32", "n1024 fp32"),
+    "yolo26n1024_1024_int8.onnx": ("n 1024 INT8", "n1024 int8 onnx"),
+    "yolo26n_640_fp32.onnx": ("n 640 FP32", "n640 fp32"),
+    "yolo26n_640_int8.onnx": ("n 640 INT8", "n640 int8 onnx"),
+    "yolo26n_poda30_640_fp32.onnx": ("n 640 poda 30%", "poda30 fp32"),
+    "yolo26n_treino416_416_fp32.onnx": ("n 416 nativo", "n416 nativo fp32"),
+    "yolo26n_treino320_320_fp32.onnx": ("n 320 nativo", "n320 nativo fp32"),
+}
+estacao_cpu = []
+for arq, (rot, cfg) in cpu_modelos.items():
+    d = cpu[cpu.arq == arq]
+    if d.obs.str.contains("refeito").any():
+        d = d[d.obs.str.contains("refeito")]
+    estacao_cpu.append((rot, rec(cfg), 1000 / d.e2e_ms.mean()))
+
+# Estação, GPU (RTX 4060, TensorRT FP16): só a inferência (entrada já na GPU), sem leitura da imagem.
+gpu = pd.read_csv(R / "bench_gpu_faixa.csv")
+gpu = gpu[(gpu.backend.str.startswith("TensorRT")) & (gpu.precisao == "FP16")]
+gpu_modelos = {"yolo26n_640_fp16": ("n 640", "n640 fp32"), "yolo26n_poda30_640_fp16": ("n 640 poda 30%", "poda30 fp32"),
+               "yolo26n1024_1024_fp16": ("n 1024", "n1024 fp32"), "yolo26m_640_fp16": ("m 640", "m640 fp32")}
+estacao_gpu = []
+for chave, (rot, cfg) in gpu_modelos.items():
+    d = gpu[gpu.pesos.str.contains(chave + ".engine", regex=False)]
+    if len(d):
+        estacao_gpu.append((rot, rec(cfg), 1000 / d.infer_ms.mean()))
+
+VIOLETA = "#6250d6"
 # deslocamento dos rótulos que se sobreporiam
-DESLOC = {"n 640 FP32 ONNX": ((0, -13), "center"), "n 640 FP32 NCNN": ((4, 6), "left"),
-          "n 320 nativo NCNN": ((-6, -3), "right"), "nuvem: m 640 CPU": ((0, 8), "center"),
-          "nuvem: m 640 GPU": ((6, -3), "left")}
-DESLOC.update({"n 640 INT8 NCNN": ((-6, -10), "right"), "n 1024 FP32 NCNN": ((-6, -12), "right"),
-               "m 640 FP32 ONNX": ((4, -13), "left"), "n 640 INT8 ONNX MinMax": ((6, -8), "left")})
-fig, ax = plt.subplots(figsize=(8, 5))
+DESLOC = {"n 640 FP32 ONNX": ((0, -12), "center"), "n 640 FP32 NCNN": ((5, 2), "left"),
+          "n 320 nativo NCNN": ((0, -12), "center"), "n 416 nativo NCNN": ((0, -12), "center"),
+          "n 640 INT8 NCNN": ((0, -12), "center"), "n 1024 FP32 NCNN": ((-5, -12), "right"),
+          "m 640 FP32 ONNX": ((3, -12), "left"), "n 640 INT8 ONNX MinMax": ((5, -6), "left"),
+          "n 640 INT8 ONNX (recomendado)": ((-8, -12), "right"), "n 1024 INT8 ONNX": ((5, -3), "left"),
+          "m 640 INT8 ONNX": ((0, -12), "center"),
+          "nuvem m 640 CPU": ((0, 7), "center"), "nuvem m 640 GPU": ((5, -3), "left"),
+          "nuvem n 640 CPU": ((0, -12), "center"), "nuvem m 1024 GPU": ((5, -3), "left"),
+          "CPU m 640 FP32": ((0, 7), "center"), "CPU m 640 INT8": ((5, -3), "left"),
+          "CPU n 1024 FP32": ((0, 7), "center"), "CPU n 1024 INT8": ((5, -3), "left"),
+          "CPU n 640 FP32": ((5, -3), "left"), "CPU n 640 INT8": ((5, -6), "left"),
+          "CPU n 640 poda 30%": ((5, -3), "left"), "CPU n 416 nativo": ((5, -3), "left"),
+          "CPU n 320 nativo": ((5, -3), "left"),
+          "GPU m 640": ((0, 7), "center"), "GPU n 1024": ((0, 7), "center"),
+          "GPU n 640": ((0, 7), "center"), "GPU n 640 poda 30%": ((0, -12), "center")}
+
+
+def rotular(ax, rot, x, y):
+    off, ha = DESLOC.get(rot, ((5, -3), "left"))
+    ax.annotate(rot, (x, y), xytext=off, textcoords="offset points", fontsize=7, color=TINTA, ha=ha)
+
+
+fig, ax = plt.subplots(figsize=(11, 6))
 ax.plot([f[2] for f in fronteira], [f[1] for f in fronteira], color=LARANJA, linewidth=2,
         linestyle="--", zorder=2, label="Fronteira de Pareto da borda")
 for rot, rc, fps in borda:
     dest = "recomendado" in rot
     na_fronteira = any(rot == f[0] for f in fronteira)
-    ax.scatter(fps, rc, s=90 if dest else 40, color=LARANJA if dest else AZUL,
-               alpha=1 if na_fronteira else 0.45, edgecolor="white", linewidth=1.5, zorder=3)
-    off, ha = DESLOC.get(rot, ((6, -3), "left"))
-    ax.annotate(rot, (fps, rc), xytext=off, textcoords="offset points", fontsize=7.5, color=TINTA, ha=ha)
+    ax.scatter(fps, rc, s=110 if dest else 50, marker="^", color=LARANJA if dest else AZUL,
+               alpha=1 if na_fronteira else 0.45, edgecolor="white", linewidth=1.2, zorder=3)
+    if dest:
+        ax.annotate(rot, (fps, rc), xytext=(4.2, 0.617), textcoords="data", fontsize=8, color=TINTA,
+                    fontweight="bold", arrowprops={"arrowstyle": "-", "color": TINTA2, "linewidth": 0.8})
+    elif na_fronteira:  # os dominados ficam claros e sem rótulo (estão na Tabela 4.1)
+        rotular(ax, rot, fps, rc)
+for rot, rc, fps in estacao_cpu:
+    ax.scatter(fps, rc, s=45, marker="o", color=AQUA, edgecolor="white", linewidth=1.2, zorder=3)
+    rotular(ax, "CPU " + rot, fps, rc)
+for rot, rc, fps in estacao_gpu:
+    ax.scatter(fps, rc, s=45, marker="o", color=VIOLETA, edgecolor="white", linewidth=1.2, zorder=3)
+    rotular(ax, "GPU " + rot, fps, rc)
 for _, row in nuv.iterrows():
     fps = 1000 / row.e2e_ms
-    ax.scatter(fps, rec_nuvem[row.modelo], s=40, marker="s", color=AQUA,
-               edgecolor="white", linewidth=1.5, zorder=3)
-    rot = f"nuvem: {row.modelo[0]} {row.modelo[1:]} {row.device.upper()}"
-    off, ha = DESLOC.get(rot, ((6, -3), "left"))
-    ax.annotate(rot, (fps, rec_nuvem[row.modelo]), xytext=off, textcoords="offset points",
-                fontsize=7.5, color=TINTA, ha=ha)
-ax.scatter([], [], color=AZUL, label="Borda (Orange Pi Zero 3)")
-ax.scatter([], [], color=AQUA, marker="s", label="Nuvem (HF ZeroGPU, chamada da placa)")
+    y = rec_nuvem[row.modelo]
+    ax.scatter(fps, y, s=55, marker="o", facecolor="white", edgecolor=TINTA2, linewidth=1.5, zorder=3)
+    rotular(ax, f"nuvem {row.modelo[0]} {row.modelo[1:]} {row.device.upper()}", fps, y)
+ax.scatter([], [], marker="^", color=AZUL, label="Borda: Orange Pi Zero 3 (ponta a ponta)")
+ax.scatter([], [], marker="o", color=AQUA, label="Estação: CPU Ryzen 5 3400G, ONNX Runtime (ponta a ponta)")
+ax.scatter([], [], marker="o", color=VIOLETA, label="Estação: GPU RTX 4060, TensorRT FP16 (só inferência)")
+ax.scatter([], [], marker="o", facecolor="white", edgecolor=TINTA2, label="Nuvem: HF ZeroGPU, chamada da placa (ponta a ponta)")
 ax.set_xscale("log")
-ax.set_xticks([0.2, 0.3, 0.5, 1, 2, 3, 5])
-ax.set_xticklabels(["0,2", "0,3", "0,5", "1", "2", "3", "5"])
+ticks = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+ax.set_xticks(ticks)
+ax.set_xticklabels([str(t).replace(".", ",") for t in ticks])
 ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-ax.set_xlim(0.15, 9)
-ax.set_xlabel("FPS de ponta a ponta (escala log)")
+ax.set_xlim(0.15, 2000)
+ax.set_xlabel("FPS (escala log): ponta a ponta na borda, na CPU da estação e na nuvem; só inferência na GPU")
 ax.set_ylabel("Recall médio no SARD")
-ax.legend(loc="upper right", fontsize=8)
-ax.set_title("Fronteira de Pareto: recall × FPS de ponta a ponta (pontos claros são dominados)", loc="left", fontsize=10)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=2, fontsize=8)
+ax.set_title("Fronteira de Pareto: recall × FPS nas três camadas (triângulos claros: variantes da borda dominadas)",
+             loc="left", fontsize=10)
 ax.set_ylim(0.47, 0.78)
 salvar(fig, "pareto_recall_fps.png")
 
