@@ -1,0 +1,18 @@
+{
+  "_comentario": "Medidas da Orange Pi da comparação de calibração INT8 (sessão de 01/12/2026, placa sem cooler, 80-86 °C). Se a placa for medida de novo com cooler, troque os valores aqui e rode build.py: eles aparecem no resumo, na Tabela 8, na tabela final, na discussão e na conclusão. Fonte: results/orangepi_bench_calib.csv e results/orangepi_tempos_calib.csv.",
+  "DATA_MEDIDA_CALIB": "01/12/2026",
+  "TEMP_CALIB": "80–86 °C",
+  "MM_INF": "323",
+  "MM_E2E": "428",
+  "MM_FPS": "2,34",
+  "PCT_INF": "328",
+  "PCT_E2E": "437",
+  "PC0_INF": "331",
+  "PC0_E2E": "442",
+  "REC_FPS": "2,26",
+  "REC_RAM": "135",
+  "DELTA_MS": "8",
+  "DELTA_PCT": "2,5",
+  "VEZES_NUVEM": "3,4 a 3,7",
+  "VEZES_FP32": "1,5"
+}

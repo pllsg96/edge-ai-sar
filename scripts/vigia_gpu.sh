@@ -10,14 +10,14 @@ LOG=logs/gpu_monitor.csv
 [ -f $LOG ] || echo "data_hora,temp_C,uso_pct,mem_MiB,ventoinha_pct" > $LOG
 altas=0
 sleep 5
-while pgrep -f "[s]cripts/(treinar_tudo.sh|rodar_seeds.sh|train.py|prune.py)" > /dev/null; do
+while pgrep -f "[s]cripts/(rodar_seeds.sh|rodar_aug.sh|train.py|prune.py)" > /dev/null; do
   linha=$(nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,memory.used,fan.speed --format=csv,noheader,nounits | tr -d ' ')
   temp=${linha%%,*}
   echo "$(date '+%F %T'),$linha" >> $LOG
   if [ "$temp" -ge "$LIMITE" ]; then altas=$((altas+1)); else altas=0; fi
   if [ "$altas" -ge 3 ]; then
     echo "$(date '+%F %T') ALERTA: ${temp}°C por 3 leituras seguidas, interrompendo o treino" | tee -a logs/ALERTA_GPU.txt
-    pkill -f "[s]cripts/treinar_tudo.sh"; pkill -f "[s]cripts/rodar_seeds.sh"; pkill -f "[s]cripts/train.py"; pkill -f "[s]cripts/prune.py"
+    pkill -f "[s]cripts/rodar_seeds.sh"; pkill -f "[s]cripts/rodar_aug.sh"; pkill -f "[s]cripts/train.py"; pkill -f "[s]cripts/prune.py"
     exit 1
   fi
   sleep 30

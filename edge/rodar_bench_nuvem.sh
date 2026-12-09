@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # No Orange Pi: mede o ponta a ponta contra o Space ZeroGPU do Hugging Face.
-# Uso: HF_TOKEN=hf_xxx bash rodar_bench_nuvem.sh https://pllsg96-sar-detector.hf.space "wifi"
+# Uso: [HF_TOKEN=<token>] bash rodar_bench_nuvem.sh https://<usuario>-<space>.hf.space "cabo"
 # CPU do Space: N=100 por repetição. GPU (ZeroGPU tem cota diária): N_GPU=30 por repetição.
 set -e
 cd "$(dirname "$0")"

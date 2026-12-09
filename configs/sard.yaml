@@ -1,7 +1,7 @@
 # SARD — treino, validação e teste.
 # Fonte oficial: IEEE DataPort, DOI 10.21227/ahxm-k331 (Sambolek & Ivasic-Kos), CC BY 4.0.
 # Cópia usada: redistribuição YOLO do Roboflow (sard_yolo v1), validada contra o paper.
-# Split PRÓPRIO por blocos de frames (anti-vazamento): scripts/split_sard_por_cena.py, docs/decisoes.md D3
+# Split PRÓPRIO por blocos de frames (anti-vazamento): scripts/split_sard_por_cena.py, docs/decisoes.md D2
 # train 1381 / val 330 / test 160
 path: ../data/sard
 train: images/train

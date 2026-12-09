@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Na Orange Pi (dentro de edge_pacote/): FPS ponta a ponta em série × pipeline em paralelo.
-# Saída: resultados/pipeline.csv (copie para results/pipeline_orangepi.csv no PC).
+# Saída: resultados/pipeline.csv (copie para results/ no PC).
 set -u
 cd "$(dirname "$0")"
 PY=${PY:-~/sar-venv/bin/python}

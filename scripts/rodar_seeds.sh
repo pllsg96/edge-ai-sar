@@ -3,10 +3,10 @@
 # Modelos n (centrais e baratos): sementes 1–4 → 5 treinos. Modelo m (82 min cada): sementes 1–2 → 3 treinos.
 # Para cada semente: treina n@640, n@416, n@320, n@1024, m@640 e a poda 30% (a partir do n@640 da
 # mesma semente); gera as mesmas variantes (ONNX FP32/INT8, NCNN FP32/INT8) e avalia TODAS as
-# sementes (0, 1, 2) só no teste do SARD (HERIDAL fora, D17) com o mesmo evaluate.py em results/avaliacao_seeds.csv.
+# sementes no teste do SARD com o mesmo evaluate.py, em results/avaliacao_seeds.csv.
 # Resumo (média ± desvio): .venv/bin/python scripts/resumo_seeds.py
 # Velocidade NÃO é repetida: latência não depende da semente (mesma arquitetura).
-# Modelos das sementes 1/2 ficam em models/s{k}_... (fora do pacote da Orange Pi).
+# Modelos das sementes extras ficam em models/s{k}_... (fora do pacote da Orange Pi).
 # Uso: nohup bash scripts/rodar_seeds.sh > logs/seeds.log 2>&1 &
 cd "$(dirname "$0")/.."
 PY=.venv/bin/python
@@ -53,10 +53,8 @@ done
 
 # ---------------- 3) avaliação de todas as sementes (teste do SARD), CPU, mesmo avaliador
 avalia () {  # semente arquivo imgsz rótulo
-  for ds in sard; do   # HERIDAL fora (D17)
-    $PY scripts/evaluate.py --weights $2 --data configs/$ds.yaml --imgsz $3 --device cpu \
-        --out $OUT --obs "seed=$1|$4"
-  done
+  $PY scripts/evaluate.py --weights $2 --data configs/sard.yaml --imgsz $3 --device cpu \
+      --out $OUT --obs "seed=$1|$4"
 }
 for k in 0 $SEEDS; do
   P=$([ $k = 0 ] || echo s${k}_)

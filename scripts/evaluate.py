@@ -7,12 +7,12 @@ Métricas: mAP@0.5, mAP@0.5:0.95, precisão, recall e F1.
 Modos:
   full   a imagem inteira é redimensionada para imgsz (o padrão do YOLO)
   tiled  a imagem é fatiada em blocos imgsz×imgsz com sobreposição (SAHI) e as detecções
-         são unidas. Essencial no HERIDAL (4000×3000, pessoas de ~50 px).
+         são unidas (útil para imagens grandes com pessoas pequenas).
 
 Uso:
   .venv/bin/python scripts/evaluate.py --weights runs/train/yolo26n_sard_640/weights/best.pt \
       --data configs/sard.yaml --mode full
-  .venv/bin/python scripts/evaluate.py --weights ... --data configs/heridal.yaml --mode tiled
+  .venv/bin/python scripts/evaluate.py --weights ... --data configs/sard.yaml --mode tiled
   # aceita .pt, .onnx ou pasta _ncnn_model (qualquer formato que o Ultralytics carregue)
 
 Cada execução acrescenta uma linha em results/avaliacao.csv.
@@ -154,7 +154,7 @@ def evaluate(a) -> dict:
 if __name__ == "__main__":
     ap_ = argparse.ArgumentParser()
     ap_.add_argument("--weights", required=True)
-    ap_.add_argument("--data", required=True, help="configs/sard.yaml ou configs/heridal.yaml")
+    ap_.add_argument("--data", required=True, help="YAML do dataset (configs/sard.yaml)")
     ap_.add_argument("--split", default="test")
     ap_.add_argument("--mode", choices=["full", "tiled"], default="full")
     ap_.add_argument("--imgsz", type=int, default=640)

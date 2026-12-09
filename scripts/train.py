@@ -17,7 +17,7 @@ O que acontece, em resumo:
      ou só decorando.
   5. Guarda o melhor modelo (best.pt). Se passar 30 épocas sem melhorar, para sozinho.
 
-As 160 imagens de TESTE e o HERIDAL NÃO são usados aqui; ficam guardados para a avaliação final.
+As 160 imagens de TESTE NÃO são usadas aqui; ficam guardados para a avaliação final.
 """
 import argparse
 from pathlib import Path

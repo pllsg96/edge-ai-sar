@@ -16,9 +16,6 @@ models/
 *.onnx
 *_ncnn_model/
 
-# API: modelo e cópia do bench.py são gerados por api/preparar.sh
-api/model.onnx
-api/bench_core.py
 
 # Logs de treino (barras de progresso, MB); o monitor de temperatura fica
 logs/*.log

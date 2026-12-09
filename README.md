@@ -50,11 +50,11 @@ scripts/          split, treino, poda, exportação, quantização, avaliação,
 notebooks/        treino_colab.ipynb: o mesmo treino no Google Colab
 edge/             tudo o que roda na Orange Pi (setup, benchmarks, pipeline em paralelo, cliente da nuvem)
 hf_space_gradio/  API da nuvem (Space do Hugging Face com ZeroGPU)
-results/          CSVs que alimentam as tabelas e figuras (results/figuras/)
+results/          CSVs das tabelas, predições por imagem do bootstrap (preds/) e figuras (figuras/)
 docs/             relatório final (PDF) e registro das decisões metodológicas
 ```
 
-Não versionados (grandes, mas regeneráveis pelos scripts): imagens do dataset (`data/sard/`), pesos (`runs/`, `weights/`), modelos exportados (`models/`), predições por imagem para o bootstrap (`results/preds/`, geradas por `scripts/rodar_preds.sh`) e o pacote da placa (`edge_pacote.tar.gz`).
+Não versionados (grandes, mas regeneráveis pelos scripts): imagens do dataset (`data/sard/`), pesos (`runs/`, `weights/`), modelos exportados (`models/`) e o pacote da placa (`edge_pacote.tar.gz`).
 
 ## 3. Pipeline e como reproduzir
 
@@ -89,7 +89,7 @@ Versões usadas: ultralytics 8.4.215, torch 2.15, onnxruntime 1.32, ncnn 1.0.202
 .venv/bin/python scripts/split_sard_por_cena.py
 ```
 
-Resultado: treino 1.381 imagens (4.412 pessoas), validação 330 (1.213), teste 160 (526); vazamento de 11% → 0% ([`data/splits/vazamento.txt`](data/splits/vazamento.txt)). Detalhes em `docs/decisoes.md` (D1, D3).
+Resultado: treino 1.381 imagens (4.412 pessoas), validação 330 (1.213), teste 160 (526); vazamento de 11% → 0% ([`data/splits/vazamento.txt`](data/splits/vazamento.txt)). Detalhes em `docs/decisoes.md` (D1, D2).
 
 ### 3.2 Treino
 
@@ -117,7 +117,7 @@ Até 150 épocas, parada após 30 sem melhora, treino determinístico. Para toda
 .venv/bin/python scripts/export_trt.py
 ```
 
-A quantização é sempre estática, calibrada com 200 imagens de treino; no ONNX Runtime a decodificação da cabeça fica em FP32 (D8).
+A quantização é sempre estática, calibrada com 200 imagens de treino; no ONNX Runtime a decodificação da cabeça fica em FP32 (D6). A calibração por percentil com a primeira convolução em FP32 está em D7.
 
 ### 3.4 Avaliação de qualidade e estatística
 
