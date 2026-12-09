@@ -5,7 +5,6 @@ Projeto da disciplina **PPGI064 — Aprendizagem de Máquina para Dispositivos d
 Detector de pessoas YOLO26 treinado no conjunto SARD, otimizado (quantização INT8, poda, resolução, runtimes) e medido em três camadas: **borda** (Orange Pi Zero 3), **estação local** (Ryzen 5 + RTX 4060) e **nuvem** (Hugging Face Spaces com ZeroGPU, chamada a partir da placa).
 
 📄 **Relatório final completo:** [`docs/Relatorio_final_EdgeAI_SAR.pdf`](docs/Relatorio_final_EdgeAI_SAR.pdf)
-📝 **Registro das decisões metodológicas:** [`docs/decisoes.md`](docs/decisoes.md)
 
 **Resultado principal.** Na Orange Pi Zero 3 (4× Cortex-A53, 1 GB de RAM), o **YOLO26n 640 em INT8 no ONNX Runtime**, com calibração por percentil e a primeira convolução em FP32, atinge **recall médio de 0,673** no teste do SARD (só 1,4 ponto abaixo do FP32), ocupa **3,0 MiB**, usa **135 MB de RAM** e roda a **2,26 FPS de ponta a ponta**, sem rede. É 1,5× mais rápido que o mesmo modelo em FP32 e 3,4 a 3,7× mais rápido que a nuvem no ponta a ponta, e fica no joelho da [fronteira de Pareto](#42-fronteira-de-pareto-qualidade--velocidade-nas-três-camadas) entre recall e FPS.
 
@@ -51,7 +50,7 @@ notebooks/        treino_colab.ipynb: o mesmo treino no Google Colab
 edge/             tudo o que roda na Orange Pi (setup, benchmarks, pipeline em paralelo, cliente da nuvem)
 hf_space_gradio/  API da nuvem (Space do Hugging Face com ZeroGPU)
 results/          CSVs das tabelas, predições por imagem do bootstrap (preds/) e figuras (figuras/)
-docs/             relatório final (PDF) e registro das decisões metodológicas
+docs/             relatório final (PDF) e a fonte usada para gerá-lo
 ```
 
 Não versionados (grandes, mas regeneráveis pelos scripts): imagens do dataset (`data/sard/`), pesos (`runs/`, `weights/`), modelos exportados (`models/`) e o pacote da placa (`edge_pacote.tar.gz`).
@@ -89,7 +88,7 @@ Versões usadas: ultralytics 8.4.215, torch 2.15, onnxruntime 1.32, ncnn 1.0.202
 .venv/bin/python scripts/split_sard_por_cena.py
 ```
 
-Resultado: treino 1.381 imagens (4.412 pessoas), validação 330 (1.213), teste 160 (526); vazamento de 11% → 0% ([`data/splits/vazamento.txt`](data/splits/vazamento.txt)). Detalhes em `docs/decisoes.md` (D1, D2).
+Resultado: treino 1.381 imagens (4.412 pessoas), validação 330 (1.213), teste 160 (526); vazamento de 11% → 0% ([`data/splits/vazamento.txt`](data/splits/vazamento.txt)).
 
 ### 3.2 Treino
 
@@ -117,7 +116,7 @@ Até 150 épocas, parada após 30 sem melhora, treino determinístico. Para toda
 .venv/bin/python scripts/export_trt.py
 ```
 
-A quantização é sempre estática, calibrada com 200 imagens de treino; no ONNX Runtime a decodificação da cabeça fica em FP32 (D6). A calibração por percentil com a primeira convolução em FP32 está em D7.
+A quantização é sempre estática, calibrada com 200 imagens de treino; no ONNX Runtime a decodificação da cabeça fica em FP32, porque a saída junta coordenadas e scores num tensor só e, com uma escala única de 8 bits, os scores viram zero.
 
 ### 3.4 Avaliação de qualidade e estatística
 

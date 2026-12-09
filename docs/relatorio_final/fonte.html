@@ -115,7 +115,7 @@ code { font-size: 8.5pt; background: #f1f3f5; padding: 0 3px; border-radius: 2px
 <tr><td><b>Compilador/runtime otimizado</b></td><td><span class="tag">sim</span> TensorRT (fusão de camadas, kernels da GPU)</td><td>ONNX Runtime</td><td>ONNX Runtime (CPU); PyTorch (GPU)</td><td><span class="tag">sim</span> NCNN (feito para ARM) × ONNX Runtime</td></tr>
 <tr><td><b>Destilação m → n</b></td><td colspan="4"><span class="tag fora">não</span> <b>não feita</b>: saiu do plano por decisão da orientação (27/11)</td></tr>
 <tr><td><b>QAT</b> (treino com quantização)</td><td colspan="4"><span class="tag fora">não</span> não feita. Com 5 sementes, com percentil e a primeira convolução em FP32, o INT8 pós-treino perde só 1,4 ponto de recall no n 640 (Seção 4.2.2), então o QAT não foi necessário.</td></tr>
-<tr><td><b>Poda não estruturada</b></td><td colspan="4"><span class="tag fora">não</span> descartada: não reduz tamanho nem tempo sem suporte a esparsidade (D10)</td></tr>
+<tr><td><b>Poda não estruturada</b></td><td colspan="4"><span class="tag fora">não</span> descartada: não reduz tamanho nem tempo sem suporte a esparsidade</td></tr>
 </table>
 <div class="cap">Tabela 2. Técnicas aplicadas e onde foram medidas. Modelos: n em todas as técnicas; m 640 em FP32, INT8 (CPU e borda) e TensorRT FP16; m 1024 só em qualidade e na nuvem.</div>
 
@@ -384,7 +384,7 @@ code { font-size: 8.5pt; background: #f1f3f5; padding: 0 3px; border-radius: 2px
 <tr><td>8. Métricas de desempenho</td><td>Tamanho, parâmetros, GFLOPs, latência (faixa por imagem), FPS, RAM, CPU, temperatura, energia na GPU, ponta a ponta na nuvem.</td><td>Energia e autonomia na borda não medidas, por decisão da orientação.</td></tr>
 <tr><td>Risco: INT8 em objetos pequenos</td><td>Medido; mitigado com calibração por percentil e primeira convolução em FP32.</td><td>Inferência por recortes (SAHI) fica como trabalho futuro.</td></tr>
 </table>
-<div class="cap">Tabela 17. Itens da proposta e o que foi entregue. O registro das decisões metodológicas está em <code>docs/decisoes.md</code>.</div>
+<div class="cap">Tabela 17. Itens da proposta e o que foi entregue.</div>
 <h3>5.8 Relação com a literatura</h3>
 <ul>
 <li><b>INT8</b> é o maior ganho em CNNs, mas a qualidade depende da calibração; se cair, usar quantização por canal, calibração por percentil ou entropia e precisão mista, e QAT por último (10.3). É o que se viu: trocar a calibração MinMax pelo percentil e deixar a primeira convolução em FP32 (precisão mista) reduziu a perda de 3,2 para 1,4 pontos, sem precisar de QAT.</li>
@@ -463,9 +463,9 @@ code { font-size: 8.5pt; background: #f1f3f5; padding: 0 3px; border-radius: 2px
 <tr><td>n treinado em 320 INT8 (NCNN)</td><td class="n">2,4</td><td class="n">1,5</td><td class="n">0,398</td><td class="n">0,108</td><td class="n">0,581</td><td class="n">0,418</td><td class="n">0,486</td><td class="n">0,453 (5)</td><td class="n">—</td><td class="n">—</td><td class="n">100</td></tr>
 <tr><td>n treinado em 320 INT8 (ONNX)</td><td class="n">2,9</td><td class="n">1,5</td><td class="n">0,400</td><td class="n">0,135</td><td class="n">0,605</td><td class="n">0,399</td><td class="n">0,481</td><td class="n">—</td><td class="n">11,3</td><td class="n">91</td><td class="n">—</td></tr>
 </table>
-<div class="cap">Tabela A1. Teste do SARD (160 imagens, 526 pessoas), limiar de confiança 0,25; métricas da semente 0, mais o recall médio entre sementes (entre parênteses, o número de sementes). Latência: mediana por imagem, só da inferência, 3 × 100 imagens; Ryzen 5 3400G, onnxruntime, 4 threads; Orange Pi com 4 threads. “—” = não medido. MiB em ONNX FP32 ou no formato INT8 indicado; * m 1024 ainda não exportado (mesma arquitetura do m 640), avaliado como .pt. Decisões metodológicas em <code>docs/decisoes.md</code>.</div>
+<div class="cap">Tabela A1. Teste do SARD (160 imagens, 526 pessoas), limiar de confiança 0,25; métricas da semente 0, mais o recall médio entre sementes (entre parênteses, o número de sementes). Latência: mediana por imagem, só da inferência, 3 × 100 imagens; Ryzen 5 3400G, onnxruntime, 4 threads; Orange Pi com 4 threads. “—” = não medido. MiB em ONNX FP32 ou no formato INT8 indicado; * m 1024 ainda não exportado (mesma arquitetura do m 640), avaliado como .pt.</div>
 <h2>Apêndice B — Reprodutibilidade</h2>
-<p>Todo o código, os resultados brutos e o registro de decisões estão no repositório do projeto. Os principais pontos de entrada:</p>
+<p>Todo o código e os resultados brutos estão no repositório do projeto. Os principais pontos de entrada:</p>
 <table>
 <tr><th style="width:34%">Etapa</th><th>Arquivos</th></tr>
 <tr><td>Divisão do SARD por blocos</td><td><code>scripts/split_sard_por_cena.py</code></td></tr>

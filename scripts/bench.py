@@ -9,7 +9,7 @@ Mede três tempos por imagem:
   post   filtragem por confiança + NMS (se a saída for "crua") + reescala das caixas.
          Saída end-to-end (1,300,6) dispensa NMS; saída crua (1,4+nc,N) precisa de NMS.
          O NCNN não suporta a saída end-to-end, então para comparar de forma justa
-         exportamos todos os formatos com saída crua e NMS aqui (ver docs/decisoes.md D3).
+         exportamos todos os formatos com saída crua e NMS aqui.
   e2e    pre + infer + post
 
 Energia: este script NÃO mede energia sozinho. Ele grava data/hora de início e fim do bloco

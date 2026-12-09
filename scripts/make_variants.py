@@ -7,7 +7,7 @@ Para cada imgsz:
         - formato QDQ, pesos int8 por canal, ativações uint8, método de calibração configurável
         - a DECODIFICAÇÃO da cabeça (Reshape/Concat/Sigmoid/... após as últimas Conv) fica em FP32:
           a saída junta coordenadas (0–imgsz) e scores (0–1) num tensor só; com uma escala única
-          de 8 bits os scores viram zero (mAP = 0 sem esta exclusão — ver docs/decisoes.md D6).
+          de 8 bits os scores viram zero (mAP = 0 sem esta exclusão).
           Todas as convoluções, inclusive as da cabeça, continuam INT8.
   NCNN  pasta *_ncnn_model (FP32/FP16), para o Orange Pi
 

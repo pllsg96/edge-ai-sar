@@ -4,10 +4,10 @@ Usa as ferramentas oficiais do NCNN (compiladas em tools/ncnn-src/build):
   1. ncnn2table: calibração (mede a faixa das ativações de cada camada) com as MESMAS 200 imagens
      de treino do SARD usadas no ONNX INT8 (seed 0); método ACIQ.
      O método padrão do NCNN (KL) derrubou o recall@0,25 de 0,696 para 0,473 (mAP50 0,725 → 0,626);
-     manter a cabeça em FP32 não ajudou. O ACIQ dá recall 0,692 e mAP50 0,713 (ver docs/decisoes.md D9);
+     manter a cabeça em FP32 não ajudou. O ACIQ dá recall 0,692 e mAP50 0,713;
   2. ncnn2int8: converte pesos para int8 e grava as escalas de ativação.
 O NCNN só quantiza Convolution/ConvolutionDepthWise/InnerProduct e devolve a saída em FP32,
-então a decodificação da cabeça (concat de caixas + scores) já fica em FP32, sem o problema do D6.
+então a decodificação da cabeça (concat de caixas + scores) já fica em FP32, sem o problema dos scores que viram zero.
 
 Saída: models/<nome>_int8_ncnn_model/ (mesmo formato de pasta que o Ultralytics lê).
 

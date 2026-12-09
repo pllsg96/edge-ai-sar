@@ -1,6 +1,6 @@
 """Refaz o split do SARD por blocos contíguos de frames, para evitar vazamento treino→teste.
 
-Motivo (ver docs/decisoes.md, D2): o split aleatório do Roboflow coloca frames vizinhos do mesmo
+Motivo: o split aleatório do Roboflow coloca frames vizinhos do mesmo
 vídeo em treino e teste (182/198 imagens de teste tinham o frame n±1 no treino).
 
 Método:
